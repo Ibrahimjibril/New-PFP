@@ -3,275 +3,131 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>New PFP — Generate your Arc community profile picture</title>
+<title>PFP Generator — put your face on the community poster</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --bg:#0B0F1A;
-    --panel:#121729;
-    --panel-2:#161C33;
-    --ink:#F4F6FB;
-    --muted:#8A93B3;
-    --cyan:#34E7E0;
-    --violet:#7C5CFC;
-    --gold:#F5B942;
-    --stroke:rgba(244,246,251,0.10);
-    --stroke-strong:rgba(244,246,251,0.20);
-    --radius:16px;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:
-      radial-gradient(1100px 600px at 85% -10%, rgba(124,92,252,0.20), transparent 60%),
-      radial-gradient(900px 500px at -10% 110%, rgba(52,231,224,0.14), transparent 55%),
-      var(--bg);
-    color:var(--ink);
-    font-family:'Inter',system-ui,sans-serif;
-    min-height:100vh;
-  }
-  .mono{font-family:'IBM Plex Mono',monospace;}
-  header{
-    display:flex;align-items:center;justify-content:space-between;
-    padding:22px 28px;
-    border-bottom:1px solid var(--stroke);
-  }
-  .wordmark{
-    display:flex;align-items:center;gap:10px;
-    font-family:'Space Grotesk',sans-serif;
-    font-weight:700;font-size:18px;letter-spacing:0.01em;
-  }
-  .wordmark .mark{width:26px;height:26px;flex-shrink:0;}
-  .wordmark .sub{
-    font-family:'IBM Plex Mono',monospace;font-weight:400;
-    font-size:11px;color:var(--muted);letter-spacing:0.08em;
-    margin-left:2px;
-  }
-  header .chainid{
-    font-size:11px;color:var(--muted);letter-spacing:0.06em;
-  }
-  header .chainid b{color:var(--cyan);font-weight:500;}
-
-  main{
-    max-width:1140px;margin:0 auto;
-    padding:48px 28px 80px;
-  }
-  .intro{max-width:620px;margin-bottom:40px;}
-  .eyebrow{
-    font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:0.14em;
-    color:var(--cyan);text-transform:uppercase;margin-bottom:14px;
-  }
-  h1{
-    font-family:'Space Grotesk',sans-serif;
-    font-size:clamp(28px,4vw,40px);
-    font-weight:600;line-height:1.15;margin:0 0 12px;
-  }
-  .intro p{color:var(--muted);font-size:15px;line-height:1.6;margin:0;}
-
-  .studio{
-    display:grid;grid-template-columns:1fr 380px;gap:24px;
-  }
-  @media (max-width:860px){ .studio{grid-template-columns:1fr;} }
-
-  .panel{
-    background:var(--panel);
-    border:1px solid var(--stroke);
-    border-radius:var(--radius);
-    padding:24px;
-  }
-  .panel + .panel{margin-top:20px;}
-  .panel h2{
-    font-family:'Space Grotesk',sans-serif;
-    font-size:14px;font-weight:600;margin:0 0 4px;
-  }
-  .panel .hint{color:var(--muted);font-size:12.5px;margin:0 0 16px;line-height:1.5;}
-
-  /* Preview column */
-  .preview-col{display:flex;flex-direction:column;align-items:center;gap:20px;order:2;}
-  @media (min-width:861px){ .preview-col{order:1;position:sticky;top:24px;align-self:start;} }
-
-  .frame{
-    position:relative;
-    width:min(100%,360px);aspect-ratio:1/1;
-  }
-  .frame::before{
-    content:"";
-    position:absolute;inset:-14px;
-    border-radius:26px;
-    border:1px dashed var(--stroke-strong);
-    animation:spin 22s linear infinite;
-  }
-  @media (prefers-reduced-motion:reduce){ .frame::before{animation:none;} }
-  @keyframes spin{ to{ transform:rotate(360deg); } }
-
-  canvas{
-    width:100%;height:100%;
-    border-radius:20px;
-    display:block;
-    background:var(--panel-2);
-    border:1px solid var(--stroke);
-  }
-
-  .upload-zone{
-    width:100%;
-    border:1.5px dashed var(--stroke-strong);
-    border-radius:12px;
-    padding:22px 16px;
-    text-align:center;
-    cursor:pointer;
-    transition:border-color .15s ease, background .15s ease;
-  }
-  .upload-zone:hover, .upload-zone.drag{
-    border-color:var(--cyan);
-    background:rgba(52,231,224,0.05);
-  }
-  .upload-zone p{margin:0;font-size:13px;color:var(--muted);}
-  .upload-zone strong{color:var(--ink);font-weight:500;}
-  .upload-zone input{display:none;}
-
-  .actions{display:flex;gap:10px;width:100%;}
-  button{
-    font-family:'Inter',sans-serif;font-weight:600;font-size:13.5px;
-    border-radius:10px;border:1px solid transparent;
-    padding:12px 16px;cursor:pointer;
-    transition:transform .12s ease, opacity .12s ease, border-color .12s ease;
-  }
-  button:active{transform:scale(0.98);}
-  .btn-primary{
-    flex:1;
-    background:linear-gradient(90deg,var(--cyan),var(--violet));
-    color:#0B0F1A;
-  }
-  .btn-primary:disabled{opacity:0.35;cursor:not-allowed;}
-  .btn-ghost{
-    background:transparent;border:1px solid var(--stroke-strong);color:var(--ink);
-  }
-  .btn-ghost:hover{border-color:var(--cyan);}
-
-  /* Gradient presets shaped like arcs */
-  .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:6px;}
-  .preset{
-    display:flex;flex-direction:column;align-items:center;gap:6px;
-    background:none;border:none;padding:0;cursor:pointer;
-  }
-  .preset .arc{
-    width:100%;aspect-ratio:2/1;
-    border-radius:999px 999px 0 0;
-    border:2px solid transparent;
-    transition:transform .12s ease, border-color .12s ease;
-  }
-  .preset:hover .arc{transform:translateY(-2px);}
-  .preset.active .arc{border-color:var(--ink);}
-  .preset span{font-size:10.5px;color:var(--muted);text-align:center;line-height:1.3;}
-  .preset.active span{color:var(--ink);}
-
-  .divider{height:1px;background:var(--stroke);margin:18px 0;}
-
-  .field-row{display:flex;gap:12px;margin-top:4px;}
-  .field{flex:1;}
-  .field label{
-    display:block;font-size:11px;color:var(--muted);
-    margin-bottom:6px;letter-spacing:0.02em;
-  }
-  .field input[type=color]{
-    width:100%;height:38px;border-radius:8px;border:1px solid var(--stroke-strong);
-    background:none;cursor:pointer;padding:2px;
-  }
-
-  .toggle-row{
-    display:flex;align-items:center;justify-content:space-between;
-    margin-top:16px;
-  }
-  .toggle-row .label{font-size:13px;}
-  .toggle-row .label small{display:block;color:var(--muted);font-size:11px;margin-top:2px;}
-  .switch{
-    position:relative;width:38px;height:22px;
-    background:var(--panel-2);border:1px solid var(--stroke-strong);
-    border-radius:999px;cursor:pointer;flex-shrink:0;
-  }
-  .switch::after{
-    content:"";position:absolute;top:2px;left:2px;
-    width:16px;height:16px;border-radius:50%;
-    background:var(--muted);transition:left .15s ease, background .15s ease;
-  }
-  .switch.on{background:rgba(52,231,224,0.15);border-color:var(--cyan);}
-  .switch.on::after{left:18px;background:var(--cyan);}
-
-  footer{
-    max-width:1140px;margin:0 auto;padding:0 28px 48px;
-    display:flex;justify-content:space-between;align-items:center;
-    color:var(--muted);font-size:12px;
-  }
-  footer a{color:var(--muted);}
-
-  .filename{font-size:11.5px;color:var(--muted);margin-top:10px;text-align:center;word-break:break-all;}
-
-  /* Mode tabs */
-  .tabs{display:flex;gap:8px;margin-bottom:28px;}
-  .tab{
-    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.03em;
-    padding:9px 16px;border-radius:999px;
-    border:1px solid var(--stroke-strong);background:transparent;color:var(--muted);
-    cursor:pointer;
-  }
-  .tab.active{
-    background:var(--ink);color:#0B0F1A;border-color:var(--ink);font-weight:500;
-  }
-  .mode{display:none;}
-  .mode.active{display:block;}
-
-  /* AI poster panel */
-  .field label.text-label{
-    display:block;font-size:11px;color:var(--muted);margin-bottom:6px;
-  }
-  .field input[type=text]{
-    width:100%;padding:11px 12px;border-radius:8px;
-    background:var(--panel-2);border:1px solid var(--stroke-strong);
-    color:var(--ink);font-family:'Inter',sans-serif;font-size:13.5px;
-  }
-  .field input[type=text]:focus{outline:none;border-color:var(--cyan);}
-  .worker-note{
-    font-size:11.5px;color:var(--muted);line-height:1.6;
-    background:var(--panel-2);border:1px solid var(--stroke);
-    border-radius:10px;padding:12px 14px;margin-bottom:16px;
-  }
-  .worker-note code{color:var(--cyan);font-family:'IBM Plex Mono',monospace;font-size:11px;}
-  .status-line{
-    display:flex;align-items:center;gap:8px;
-    font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--muted);
-    margin-top:14px;min-height:18px;
-  }
-  .spinner{
-    width:12px;height:12px;border-radius:50%;
-    border:2px solid var(--stroke-strong);border-top-color:var(--cyan);
-    animation:spin2 .8s linear infinite;flex-shrink:0;
-  }
-  @keyframes spin2{ to{ transform:rotate(360deg); } }
-  #aiResultWrap{display:none;}
-  #aiResult{width:100%;border-radius:20px;border:1px solid var(--stroke);display:block;}
-
-  .x-connect-row{
-    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
-    margin-top:22px;
-  }
-  .btn-x{
-    display:inline-flex;align-items:center;gap:9px;
-    background:var(--ink);color:#0B0F1A;
-    border:none;border-radius:999px;
-    padding:11px 20px;font-family:'Inter',sans-serif;font-weight:600;font-size:13.5px;
-    cursor:pointer;flex-shrink:0;
-  }
-  .btn-x:hover{opacity:0.9;}
-  .btn-x:disabled{opacity:0.5;cursor:not-allowed;}
-  .x-hint{font-size:12px;color:var(--muted);}
-  #xUsernameInput{
-    flex:1;min-width:160px;max-width:260px;
-    padding:11px 14px;border-radius:999px;
-    background:var(--panel-2);border:1px solid var(--stroke-strong);
-    color:var(--ink);font-family:'Inter',sans-serif;font-size:13.5px;
-  }
-  #xUsernameInput:focus{outline:none;border-color:var(--cyan);}
+:root{
+  --bg:#050914;
+  --panel:#0D1526;
+  --panel-2:#101A30;
+  --ink:#F4F6FB;
+  --muted:#8B96B8;
+  --blue:#1160E8;
+  --blue-2:#0A2E7A;
+  --red:#E8342A;
+  --stroke:rgba(244,246,251,0.10);
+  --stroke-strong:rgba(244,246,251,0.20);
+  --radius:16px;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    radial-gradient(1100px 600px at 85% -10%, rgba(17,96,232,0.22), transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, rgba(232,52,42,0.10), transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  font-family:'Inter',system-ui,sans-serif;
+  min-height:100vh;
+}
+header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:22px 28px;
+  border-bottom:1px solid var(--stroke);
+}
+.wordmark{
+  display:flex;align-items:center;gap:10px;
+  font-family:'Space Grotesk',sans-serif;
+  font-weight:700;font-size:18px;letter-spacing:0.01em;
+}
+.wordmark .mark{width:26px;height:26px;flex-shrink:0;}
+.wordmark .sub{
+  font-weight:400;font-size:11px;color:var(--muted);letter-spacing:0.08em;
+  margin-left:2px;
+}
+header .tag{font-size:11px;color:var(--muted);letter-spacing:0.06em;}
+header .tag b{color:var(--red);font-weight:600;}
+main{max-width:1140px;margin:0 auto;padding:48px 28px 80px;}
+.intro{max-width:640px;margin-bottom:36px;}
+.eyebrow{
+  font-size:11px;letter-spacing:0.14em;color:var(--red);
+  text-transform:uppercase;margin-bottom:14px;font-weight:600;
+}
+h1{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(26px,4vw,38px);
+  font-weight:600;line-height:1.18;margin:0 0 12px;
+}
+.intro p{color:var(--muted);font-size:15px;line-height:1.6;margin:0;}
+.x-connect-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px;}
+.btn-x{
+  display:inline-flex;align-items:center;gap:9px;
+  background:var(--ink);color:#0B0F1A;border:none;border-radius:999px;
+  padding:11px 20px;font-weight:600;font-size:13.5px;cursor:pointer;flex-shrink:0;
+}
+.btn-x:hover{opacity:0.9;}
+.btn-x:disabled{opacity:0.5;cursor:not-allowed;}
+#xUsernameInput{
+  flex:1;min-width:160px;max-width:260px;padding:11px 14px;border-radius:999px;
+  background:var(--panel-2);border:1px solid var(--stroke-strong);
+  color:var(--ink);font-size:13.5px;
+}
+#xUsernameInput:focus{outline:none;border-color:var(--blue);}
+.status-line{
+  display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);
+  margin-top:12px;min-height:18px;
+}
+.spinner{
+  width:12px;height:12px;border-radius:50%;
+  border:2px solid var(--stroke-strong);border-top-color:var(--blue);
+  animation:spin2 .8s linear infinite;flex-shrink:0;
+}
+@keyframes spin2{to{transform:rotate(360deg);}}
+.studio{display:grid;grid-template-columns:1fr 360px;gap:24px;}
+@media (max-width:860px){.studio{grid-template-columns:1fr;}}
+.panel{background:var(--panel);border:1px solid var(--stroke);border-radius:var(--radius);padding:24px;}
+.panel + .panel{margin-top:20px;}
+.panel h2{font-family:'Space Grotesk',sans-serif;font-size:14px;font-weight:600;margin:0 0 4px;}
+.panel .hint{color:var(--muted);font-size:12.5px;margin:0 0 16px;line-height:1.5;}
+.preview-col{display:flex;flex-direction:column;align-items:center;gap:20px;order:2;}
+@media (min-width:861px){.preview-col{order:1;position:sticky;top:24px;align-self:start;}}
+.frame{position:relative;width:min(100%,400px);aspect-ratio:1/1;}
+canvas{width:100%;height:100%;border-radius:20px;display:block;background:var(--panel-2);border:1px solid var(--stroke);}
+.upload-zone{
+  width:100%;border:1.5px dashed var(--stroke-strong);border-radius:12px;
+  padding:22px 16px;text-align:center;cursor:pointer;
+  transition:border-color .15s ease, background .15s ease;
+}
+.upload-zone:hover, .upload-zone.drag{border-color:var(--blue);background:rgba(17,96,232,0.06);}
+.upload-zone p{margin:0;font-size:13px;color:var(--muted);}
+.upload-zone strong{color:var(--ink);font-weight:500;}
+.upload-zone input{display:none;}
+.actions{display:flex;gap:10px;width:100%;}
+button{
+  font-weight:600;font-size:13.5px;border-radius:10px;border:1px solid transparent;
+  padding:12px 16px;cursor:pointer;
+  transition:transform .12s ease, opacity .12s ease, border-color .12s ease;
+}
+button:active{transform:scale(0.98);}
+.btn-primary{flex:1;background:linear-gradient(90deg,var(--blue),var(--red));color:#fff;}
+.btn-primary:disabled{opacity:0.35;cursor:not-allowed;}
+.btn-ghost{background:transparent;border:1px solid var(--stroke-strong);color:var(--ink);}
+.btn-ghost:hover{border-color:var(--blue);}
+.field{margin-top:4px;}
+.field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:0.02em;}
+.field input[type=text]{
+  width:100%;padding:11px 12px;border-radius:8px;
+  background:var(--panel-2);border:1px solid var(--stroke-strong);
+  color:var(--ink);font-size:13.5px;
+}
+.field input[type=text]:focus{outline:none;border-color:var(--blue);}
+.filename{font-size:11.5px;color:var(--muted);margin-top:10px;text-align:center;word-break:break-all;}
+footer{
+  max-width:1140px;margin:0 auto;padding:0 28px 48px;
+  display:flex;justify-content:space-between;align-items:center;
+  color:var(--muted);font-size:12px;flex-wrap:wrap;gap:8px;
+}
 </style>
 </head>
 <body>
@@ -280,24 +136,24 @@
   <div class="wordmark">
     <svg class="mark" viewBox="0 0 26 26" fill="none">
       <circle cx="13" cy="13" r="10.5" stroke="url(#g1)" stroke-width="2.4" stroke-linecap="round" stroke-dasharray="49.5 66"/>
-      <circle cx="13" cy="2.6" r="2" fill="#34E7E0"/>
+      <circle cx="13" cy="2.6" r="2" fill="#E8342A"/>
       <defs>
         <linearGradient id="g1" x1="2" y1="2" x2="24" y2="24">
-          <stop offset="0" stop-color="#34E7E0"/>
-          <stop offset="1" stop-color="#7C5CFC"/>
+          <stop offset="0" stop-color="#1160E8"/>
+          <stop offset="1" stop-color="#E8342A"/>
         </linearGradient>
       </defs>
     </svg>
-    NEW <span class="sub">PFP</span>
+    PFP <span class="sub">GENERATOR</span>
   </div>
-  <div class="chainid mono">Arc Network · community tool</div>
+  <div class="tag">Community poster · <b>one template, your face</b></div>
 </header>
 
 <main>
   <div class="intro">
-    <div class="eyebrow">Unofficial community tool</div>
-    <h1>Turn your photo into an Arc-branded profile picture.</h1>
-    <p>Upload a photo, pick a gradient, and download a 1024×1024 PFP with an Arc mark on it — everything runs in your browser, nothing gets uploaded anywhere.</p>
+    <div class="eyebrow">One shared design</div>
+    <h1>Put your photo on the community poster.</h1>
+    <p>Everyone gets the exact same background and logo — only your face changes. Upload a photo, or just type your X username and we'll pull your profile picture straight in. Everything runs in your browser; nothing is uploaded anywhere.</p>
 
     <div class="x-connect-row">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style="flex-shrink:0;color:var(--ink);"><path d="M18.9 2H22.6L14.5 11.2L24 24H16.6L10.8 16.3L4.1 24H0.4L9.1 14.1L0 2H7.6L12.8 9.1L18.9 2ZM17.6 21.8H19.6L6.5 4.1H4.3L17.6 21.8Z"/></svg>
@@ -307,27 +163,22 @@
     <div class="status-line" id="xStatus"></div>
   </div>
 
-  <div class="tabs">
-    <button class="tab active" data-mode="classic">Classic badge</button>
-    <button class="tab" data-mode="ai">AI poster (beta)</button>
-  </div>
-
-  <div class="studio mode active" id="mode-classic">
+  <div class="studio">
     <div class="preview-col">
       <div class="frame">
-        <canvas id="canvas" width="1024" height="1024"></canvas>
+        <canvas id="canvas" width="1080" height="1080"></canvas>
       </div>
       <div class="actions">
         <button class="btn-ghost" id="resetBtn">Reset</button>
-        <button class="btn-primary" id="downloadBtn" disabled>Download PNG</button>
+        <button class="btn-primary" id="downloadBtn" disabled>Download HD PNG</button>
       </div>
-      <div class="filename mono" id="filenameHint">Upload a photo to get started</div>
+      <div class="filename" id="filenameHint">Upload a photo or load it from X to get started</div>
     </div>
 
     <div class="controls-col">
       <div class="panel">
         <h2>1. Your photo</h2>
-        <p class="hint">JPG or PNG. It's cropped to a circle and centered — no need to pre-crop it.</p>
+        <p class="hint">JPG or PNG. It's cropped to a circle and centered automatically — no need to pre-crop it.</p>
         <label class="upload-zone" id="dropZone">
           <p><strong>Click to upload</strong> or drag a photo here</p>
           <input type="file" id="fileInput" accept="image/png,image/jpeg,image/webp">
@@ -335,153 +186,37 @@
       </div>
 
       <div class="panel">
-        <h2>2. Background</h2>
-        <p class="hint">Pick a preset, or set your own two colors.</p>
-        <div class="presets" id="presets"></div>
-
-        <div class="divider"></div>
-
-        <div class="field-row">
-          <div class="field">
-            <label for="colorA">Custom — start</label>
-            <input type="color" id="colorA" value="#1B1042">
-          </div>
-          <div class="field">
-            <label for="colorB">Custom — end</label>
-            <input type="color" id="colorB" value="#34E7E0">
-          </div>
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>3. Arc mark</h2>
-        <p class="hint">A small badge in the corner showing you're part of the Arc community.</p>
-        <div class="toggle-row">
-          <div class="label">Show Arc badge<small>Placed bottom-right</small></div>
-          <div class="switch on" id="logoToggle"></div>
+        <h2>2. Poster text</h2>
+        <p class="hint">The big text across the bottom of the poster.</p>
+        <div class="field">
+          <label for="posterLabel">Text</label>
+          <input type="text" id="posterLabel" value="ARC" maxlength="16">
         </div>
       </div>
     </div>
   </div>
-  </div><!-- /mode-classic -->
-
-  <div class="studio mode" id="mode-ai">
-    <div class="preview-col">
-      <div class="frame">
-        <canvas id="canvasAiSrc" width="1024" height="1024" style="display:none;"></canvas>
-        <div id="aiResultWrap" style="width:100%;height:100%;position:relative;">
-          <img id="aiResult" alt="AI generated Arc poster">
-        </div>
-        <div id="aiPlaceholder" style="width:100%;height:100%;border-radius:20px;background:var(--panel-2);border:1px solid var(--stroke);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;">
-          <p style="color:var(--muted);font-size:13px;line-height:1.6;">Your generated poster will appear here.<br>Upload a photo and press Generate.</p>
-        </div>
-      </div>
-      <div class="actions">
-        <button class="btn-ghost" id="aiResetBtn">Reset</button>
-        <button class="btn-primary" id="aiGenerateBtn" disabled>Generate</button>
-      </div>
-      <div class="actions" id="aiDownloadRow" style="display:none;">
-        <a class="btn-primary" id="aiDownloadBtn" style="text-decoration:none;text-align:center;display:block;width:100%;" download="arc-poster.png">Download PNG</a>
-      </div>
-      <div class="status-line" id="aiStatus"></div>
-    </div>
-
-    <div class="controls-col">
-      <div class="panel">
-        <h2>1. Your photo</h2>
-        <p class="hint">This gets sent to the AI model to be restyled — see the worker note below for where it's processed.</p>
-        <label class="upload-zone" id="aiDropZone">
-          <p><strong>Click to upload</strong> or drag a photo here</p>
-          <input type="file" id="aiFileInput" accept="image/png,image/jpeg,image/webp">
-        </label>
-      </div>
-
-      <div class="panel">
-        <h2>2. Poster text</h2>
-        <p class="hint">The big 3D word behind your character.</p>
-        <div class="field">
-          <label class="text-label" for="posterLabel">Text</label>
-          <input type="text" id="posterLabel" value="ARC" maxlength="16">
-        </div>
-      </div>
-
-      <div class="panel">
-        <h2>3. Backend</h2>
-        <div class="worker-note">
-          This calls a Cloudflare Worker you deploy yourself (keeps your Replicate API key private). Edit <code>WORKER_URL</code> near the top of the <code>&lt;script&gt;</code> tag in this file after you deploy — see DEPLOY.md for the Termux steps.
-        </div>
-      </div>
-
-    </div>
-  </div><!-- /mode-ai -->
 </main>
 
 <footer>
-  <span>Made for the Arc community — not affiliated with or endorsed by Circle or Arc Network.</span>
-  <span class="mono">v1.0</span>
+  <span>Community fan-made tool — not an official product.</span>
+  <span>v2.0</span>
 </footer>
 
 <script>
-// ---------- Shared config ----------
-// Set this after you deploy the Worker (see DEPLOY.md) — only needed for the AI Poster tab.
-const WORKER_URL = "PASTE_YOUR_WORKER_URL_HERE";
 (function(){
   const canvas = document.getElementById('canvas');
   const ctx = canvas.getContext('2d');
-  const S = canvas.width; // 1024
-
-  const presetsEl = document.getElementById('presets');
-  const colorA = document.getElementById('colorA');
-  const colorB = document.getElementById('colorB');
+  const S = canvas.width; // 1080
   const dropZone = document.getElementById('dropZone');
   const fileInput = document.getElementById('fileInput');
   const downloadBtn = document.getElementById('downloadBtn');
   const resetBtn = document.getElementById('resetBtn');
-  const logoToggle = document.getElementById('logoToggle');
   const filenameHint = document.getElementById('filenameHint');
+  const posterLabel = document.getElementById('posterLabel');
 
-  const PRESETS = [
-    { name:'Aurora Indigo', a:'#1B1042', b:'#34E7E0' },
-    { name:'Solar Circuit', a:'#1B0F2E', b:'#F5B942' },
-    { name:'Cyan Drift',    a:'#071B26', b:'#B6FFF4' },
-    { name:'Violet Pulse',  a:'#14092B', b:'#FF7AD9' },
-  ];
+  let state = { img:null, fileBaseName:null };
 
-  let state = {
-    a: PRESETS[0].a,
-    b: PRESETS[0].b,
-    img: null,
-    showLogo: true,
-    activePreset: 0,
-    fileBaseName: null,
-  };
-
-  // Build preset swatches
-  PRESETS.forEach((p, i) => {
-    const btn = document.createElement('button');
-    btn.className = 'preset' + (i === 0 ? ' active' : '');
-    btn.innerHTML = `<span class="arc" style="background:linear-gradient(135deg, ${p.a}, ${p.b})"></span><span>${p.name}</span>`;
-    btn.addEventListener('click', () => {
-      state.a = p.a; state.b = p.b; state.activePreset = i;
-      colorA.value = p.a; colorB.value = p.b;
-      [...presetsEl.children].forEach(c => c.classList.remove('active'));
-      btn.classList.add('active');
-      draw();
-    });
-    presetsEl.appendChild(btn);
-  });
-
-  colorA.addEventListener('input', () => { state.a = colorA.value; state.activePreset = -1; clearActivePreset(); draw(); });
-  colorB.addEventListener('input', () => { state.b = colorB.value; state.activePreset = -1; clearActivePreset(); draw(); });
-  function clearActivePreset(){ [...presetsEl.children].forEach(c => c.classList.remove('active')); }
-
-  logoToggle.addEventListener('click', () => {
-    state.showLogo = !state.showLogo;
-    logoToggle.classList.toggle('on', state.showLogo);
-    draw();
-  });
-
-  // Upload handling
+  // ---------- Upload handling ----------
   dropZone.addEventListener('click', () => fileInput.click());
   fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
   ['dragover','dragenter'].forEach(evt => dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add('drag'); }));
@@ -509,49 +244,160 @@ const WORKER_URL = "PASTE_YOUR_WORKER_URL_HERE";
     const img = new Image();
     img.onload = () => {
       state.img = img;
-      state.fileBaseName = (label || 'new-pfp').replace(/[^a-z0-9_-]/gi, '');
+      state.fileBaseName = (label || 'pfp').replace(/[^a-z0-9_-]/gi, '');
       downloadBtn.disabled = false;
       filenameHint.textContent = label || 'Photo loaded';
       draw();
     };
     img.src = dataUrl;
   }
-  window.__photoLoadHandlers = window.__photoLoadHandlers || [];
-  window.__photoLoadHandlers.push(loadFromDataUrl);
+  window.__photoLoadHandlers = [loadFromDataUrl];
 
+  posterLabel.addEventListener('input', draw);
+
+  // ---------- Drawing ----------
   function drawBackground(){
-    const g = ctx.createLinearGradient(0, 0, S, S);
-    g.addColorStop(0, state.a);
-    g.addColorStop(1, state.b);
+    const g = ctx.createLinearGradient(0, 0, 0, S);
+    g.addColorStop(0, '#001c4d');
+    g.addColorStop(0.55, '#0a3fb0');
+    g.addColorStop(1, '#0d6bff');
     ctx.fillStyle = g;
     ctx.fillRect(0, 0, S, S);
 
-    // subtle vignette for depth
-    const v = ctx.createRadialGradient(S/2, S*0.42, S*0.15, S/2, S/2, S*0.75);
-    v.addColorStop(0, 'rgba(0,0,0,0)');
-    v.addColorStop(1, 'rgba(0,0,0,0.28)');
-    ctx.fillStyle = v;
+    const rg = ctx.createRadialGradient(S*0.32, S*0.24, S*0.02, S*0.32, S*0.24, S*0.75);
+    rg.addColorStop(0, 'rgba(255,255,255,0.10)');
+    rg.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = rg;
     ctx.fillRect(0, 0, S, S);
+  }
+
+  function drawDots(){
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    const startX = S*0.86, startY = S*0.06, gap = S*0.028, rDot = S*0.0045;
+    for (let row=0; row<6; row++){
+      for (let col=0; col<5; col++){
+        ctx.beginPath();
+        ctx.arc(startX + col*gap, startY + row*gap, rDot, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawBrushStrokes(){
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = '#000000';
+    // stroke 1 - upper diagonal
+    ctx.beginPath();
+    ctx.moveTo(0, S*0.40);
+    ctx.lineTo(S*0.52, S*0.30);
+    ctx.lineTo(S*0.56, S*0.36);
+    ctx.lineTo(S*0.02, S*0.50);
+    ctx.closePath();
+    ctx.fill();
+    // stroke 2 - lower diagonal
+    ctx.beginPath();
+    ctx.moveTo(S*0.55, S*0.60);
+    ctx.lineTo(S*1.0, S*0.44);
+    ctx.lineTo(S*1.0, S*0.52);
+    ctx.lineTo(S*0.60, S*0.68);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRedAccents(){
+    // top-right circle
+    ctx.beginPath();
+    ctx.arc(S*0.79, S*0.10, S*0.038, 0, Math.PI*2);
+    ctx.fillStyle = '#E8342A';
+    ctx.fill();
+
+    // small square
+    ctx.save();
+    ctx.translate(S*0.90, S*0.225);
+    ctx.rotate(0.06);
+    ctx.fillStyle = '#E8342A';
+    ctx.fillRect(-S*0.017, -S*0.017, S*0.034, S*0.034);
+    ctx.restore();
+
+    // fan arcs (nested)
+    ctx.save();
+    ctx.translate(S*0.895, S*0.47);
+    ctx.strokeStyle = 'rgba(232,52,42,0.85)';
+    for (let i=1;i<=5;i++){
+      ctx.beginPath();
+      ctx.lineWidth = S*0.003;
+      ctx.arc(0, 0, S*0.028*i, Math.PI*1.05, Math.PI*1.5);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // small dot bottom-right
+    ctx.beginPath();
+    ctx.arc(S*0.965, S*0.60, S*0.012, 0, Math.PI*2);
+    ctx.fillStyle = '#E8342A';
+    ctx.fill();
+  }
+
+  function drawDarkAccents(){
+    ctx.beginPath();
+    ctx.arc(S*0.16, S*0.10, S*0.028, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(10,10,15,0.65)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(S*0.03, S*0.66, S*0.022, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(10,10,15,0.55)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(S*0.895, S*0.36, S*0.024, 0, Math.PI*2);
+    ctx.fillStyle = 'rgba(10,10,15,0.7)';
+    ctx.fill();
+
+    // thin vertical line
+    ctx.strokeStyle = 'rgba(255,255,255,0.4)';
+    ctx.lineWidth = S*0.0018;
+    ctx.beginPath();
+    ctx.moveTo(S*0.075, S*0.14);
+    ctx.lineTo(S*0.075, S*0.44);
+    ctx.stroke();
+  }
+
+  function drawArch(){
+    const cx = S*0.5, cy = S*0.30, outerR = S*0.235, thickness = S*0.075, bottomY = S*0.60;
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx-outerR, bottomY);
+    ctx.lineTo(cx-outerR, cy);
+    ctx.arc(cx, cy, outerR, Math.PI, 0, false);
+    ctx.lineTo(cx+outerR, bottomY);
+    ctx.lineTo(cx+outerR-thickness, bottomY);
+    ctx.lineTo(cx+outerR-thickness, cy);
+    ctx.arc(cx, cy, outerR-thickness, 0, Math.PI, true);
+    ctx.lineTo(cx-outerR+thickness, bottomY);
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(210,225,255,0.22)';
+    ctx.fill();
+    ctx.restore();
   }
 
   function drawPhoto(){
     if (!state.img) return;
     const img = state.img;
-    const r = S * 0.34; // circle radius
-    const cx = S / 2, cy = S / 2;
-
-    // cover-fit crop into circle
+    const r = S * 0.185;
+    const cx = S * 0.5, cy = S * 0.44;
     const iw = img.naturalWidth, ih = img.naturalHeight;
     const scale = Math.max((r*2)/iw, (r*2)/ih);
     const dw = iw*scale, dh = ih*scale;
     const dx = cx - dw/2, dy = cy - dh/2;
 
     ctx.save();
-    // soft glow ring
     ctx.beginPath();
-    ctx.arc(cx, cy, r + 14, 0, Math.PI*2);
+    ctx.arc(cx, cy, r + 10, 0, Math.PI*2);
     ctx.strokeStyle = 'rgba(244,246,251,0.35)';
-    ctx.lineWidth = 2;
+    ctx.lineWidth = S*0.004;
     ctx.stroke();
 
     ctx.beginPath();
@@ -561,78 +407,58 @@ const WORKER_URL = "PASTE_YOUR_WORKER_URL_HERE";
     ctx.drawImage(img, dx, dy, dw, dh);
     ctx.restore();
 
-    // ring border
     ctx.beginPath();
     ctx.arc(cx, cy, r, 0, Math.PI*2);
-    ctx.strokeStyle = 'rgba(244,246,251,0.9)';
-    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#F4F6FB';
+    ctx.lineWidth = S*0.012;
     ctx.stroke();
   }
 
-  function drawArcMark(x, y, radius, grad){
-    // grad: [colorStart, colorEnd] for the arc stroke
-    const g = ctx.createLinearGradient(x-radius, y-radius, x+radius, y+radius);
-    g.addColorStop(0, grad[0]);
-    g.addColorStop(1, grad[1]);
-    ctx.beginPath();
-    ctx.arc(x, y, radius, -Math.PI*0.75, Math.PI*0.65);
-    ctx.strokeStyle = g;
-    ctx.lineWidth = radius * 0.22;
-    ctx.lineCap = 'round';
-    ctx.stroke();
-    // dot
-    const dotAngle = -Math.PI*0.75;
-    ctx.beginPath();
-    ctx.arc(x + radius*Math.cos(dotAngle), y + radius*Math.sin(dotAngle), radius*0.16, 0, Math.PI*2);
-    ctx.fillStyle = '#34E7E0';
-    ctx.fill();
-  }
+  function drawPosterText(){
+    const text = (posterLabel.value || 'ARC').toUpperCase();
+    if (!text) return;
+    const maxWidth = S * 0.90;
+    let fontSize = S * 0.20;
+    ctx.font = `400 ${fontSize}px 'Anton', sans-serif`;
+    let width = ctx.measureText(text).width;
+    while (width > maxWidth && fontSize > 20){
+      fontSize -= 2;
+      ctx.font = `400 ${fontSize}px 'Anton', sans-serif`;
+      width = ctx.measureText(text).width;
+    }
+    const cx = S*0.5, baseY = S*0.85;
 
-  function drawBadge(){
-    if (!state.showLogo) return;
-    const padX = 36, padY = 30;
-    const badgeW = 220, badgeH = 76;
-    const x = S - padX - badgeW;
-    const y = S - padY - badgeH;
-    const r = 20;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
 
-    ctx.save();
-    ctx.beginPath();
-    ctx.moveTo(x+r, y);
-    ctx.arcTo(x+badgeW, y, x+badgeW, y+badgeH, r);
-    ctx.arcTo(x+badgeW, y+badgeH, x, y+badgeH, r);
-    ctx.arcTo(x, y+badgeH, x, y, r);
-    ctx.arcTo(x, y, x+badgeW, y, r);
-    ctx.closePath();
-    ctx.fillStyle = 'rgba(11,15,26,0.55)';
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(244,246,251,0.25)';
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-    ctx.restore();
-
-    drawArcMark(x + 44, y + badgeH/2, 22, ['#34E7E0', '#7C5CFC']);
-
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#F4F6FB';
-    ctx.font = "700 26px 'Space Grotesk', sans-serif";
-    ctx.fillText('ARC', x + 82, y + badgeH/2 - 9);
-
-    ctx.fillStyle = 'rgba(244,246,251,0.6)';
-    ctx.font = "500 13px 'IBM Plex Mono', monospace";
-    ctx.fillText('NETWORK', x + 82, y + badgeH/2 + 14);
+    // extrusion layers
+    const depth = Math.max(8, Math.round(fontSize*0.10));
+    for (let i=depth; i>=1; i--){
+      const shade = 8 + Math.round((i/depth)*22);
+      ctx.fillStyle = `rgb(${shade},${shade},${shade+4})`;
+      ctx.fillText(text, cx + i*0.9, baseY + i*0.9);
+    }
+    // top face
+    ctx.fillStyle = '#0b0b0d';
+    ctx.fillText(text, cx, baseY);
   }
 
   function draw(){
+    ctx.clearRect(0,0,S,S);
     drawBackground();
+    drawDots();
+    drawBrushStrokes();
+    drawArch();
+    drawDarkAccents();
+    drawRedAccents();
     drawPhoto();
-    drawBadge();
+    drawPosterText();
   }
 
   downloadBtn.addEventListener('click', () => {
     const link = document.createElement('a');
-    const base = state.fileBaseName || 'arc-pfp';
-    link.download = `${base}-arc-pfp.png`;
+    const base = state.fileBaseName || 'pfp';
+    link.download = `${base}-poster.png`;
     link.href = canvas.toDataURL('image/png');
     link.click();
   });
@@ -641,150 +467,16 @@ const WORKER_URL = "PASTE_YOUR_WORKER_URL_HERE";
     state.img = null;
     state.fileBaseName = null;
     downloadBtn.disabled = true;
-    filenameHint.textContent = 'Upload a photo to get started';
+    filenameHint.textContent = 'Upload a photo or load it from X to get started';
     fileInput.value = '';
     draw();
   });
 
-  // Wait for fonts before first paint so text metrics are correct
   if (document.fonts && document.fonts.ready) {
+    document.fonts.load("400 100px 'Anton'").then(draw);
     document.fonts.ready.then(draw);
   }
   draw();
-})();
-
-// ---------- Tab switching ----------
-(function(){
-  const tabs = document.querySelectorAll('.tab');
-  tabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      tabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-      document.querySelectorAll('.mode').forEach(m => m.classList.remove('active'));
-      document.getElementById('mode-' + tab.dataset.mode).classList.add('active');
-    });
-  });
-})();
-
-// ---------- AI Poster mode ----------
-(function(){
-  const dropZone = document.getElementById('aiDropZone');
-  const fileInput = document.getElementById('aiFileInput');
-  const generateBtn = document.getElementById('aiGenerateBtn');
-  const resetBtn = document.getElementById('aiResetBtn');
-  const statusEl = document.getElementById('aiStatus');
-  const resultWrap = document.getElementById('aiResultWrap');
-  const resultImg = document.getElementById('aiResult');
-  const placeholder = document.getElementById('aiPlaceholder');
-  const posterLabel = document.getElementById('posterLabel');
-
-  let uploadedDataUrl = null;
-
-  dropZone.addEventListener('click', () => fileInput.click());
-  fileInput.addEventListener('change', e => handleFile(e.target.files[0]));
-  ['dragover','dragenter'].forEach(evt => dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.add('drag'); }));
-  ['dragleave','drop'].forEach(evt => dropZone.addEventListener(evt, e => { e.preventDefault(); dropZone.classList.remove('drag'); }));
-  dropZone.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
-
-  function handleFile(file){
-    if (!file || !file.type.startsWith('image/')) return;
-    const reader = new FileReader();
-    reader.onload = (e) => {
-      uploadedDataUrl = e.target.result;
-      generateBtn.disabled = false;
-      setStatus('Photo ready. Press Generate.', false);
-    };
-    reader.readAsDataURL(file);
-  }
-
-  function loadFromDataUrl(dataUrl){
-    uploadedDataUrl = dataUrl;
-    generateBtn.disabled = false;
-    setStatus('Photo ready. Press Generate.', false);
-  }
-  window.__photoLoadHandlers = window.__photoLoadHandlers || [];
-  window.__photoLoadHandlers.push(loadFromDataUrl);
-
-  function setStatus(text, spinning){
-    statusEl.innerHTML = spinning ? `<span class="spinner"></span><span>${text}</span>` : `<span>${text}</span>`;
-  }
-
-  function buildPrompt(label){
-    return `Transform the person in this photo into a stylized 3D toon mascot character render, `
-      + `full body, standing confidently with hands in pockets, wearing a dark hoodie and cargo pants and sneakers, `
-      + `keep their face's likeness recognizable but rendered in a glossy 3D character style like a collectible vinyl toy. `
-      + `Place them in front of large bold extruded 3D text reading "${label}" in dark charcoal. `
-      + `Background: deep blue gradient backdrop with large overlapping circles in red, white and near-black, `
-      + `a grid of white dots, diagonal navy brush-stroke shapes, and a thin red arc line motif in one corner. `
-      + `Square composition, studio lighting, high detail, crisp edges, HD quality.`;
-  }
-
-  generateBtn.addEventListener('click', async () => {
-    if (!uploadedDataUrl) return;
-    if (!WORKER_URL || WORKER_URL.indexOf('PASTE_YOUR_WORKER_URL_HERE') !== -1) {
-      setStatus('Set WORKER_URL in the script first — see DEPLOY.md.', false);
-      return;
-    }
-
-    generateBtn.disabled = true;
-    placeholder.style.display = 'none';
-    resultWrap.style.display = 'none';
-    setStatus('Sending to the AI model…', true);
-
-    try {
-      const startResp = await fetch(WORKER_URL.replace(/\/$/, '') + '/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          image: uploadedDataUrl,
-          prompt: buildPrompt(posterLabel.value.trim() || 'ARC'),
-        }),
-      });
-      const startData = await startResp.json();
-      if (!startResp.ok) throw new Error(startData.error || 'Could not start generation');
-
-      const id = startData.id;
-      setStatus('Rendering your poster…', true);
-
-      // Poll every 1.5s until done
-      let output = null, tries = 0;
-      while (tries < 60) { // ~90s ceiling
-        await new Promise(r => setTimeout(r, 1500));
-        const statusResp = await fetch(WORKER_URL.replace(/\/$/, '') + '/status/' + id);
-        const statusData = await statusResp.json();
-        if (!statusResp.ok) throw new Error(statusData.error || 'Status check failed');
-
-        if (statusData.status === 'succeeded') { output = statusData.output; break; }
-        if (statusData.status === 'failed' || statusData.status === 'canceled') {
-          throw new Error(statusData.error || 'Generation failed');
-        }
-        tries++;
-      }
-
-      if (!output) throw new Error('Timed out waiting for the result');
-
-      resultImg.src = output;
-      resultWrap.style.display = 'block';
-      document.getElementById('aiDownloadRow').style.display = 'flex';
-      document.getElementById('aiDownloadBtn').href = output;
-      setStatus('Done.', false);
-    } catch (err) {
-      placeholder.style.display = 'flex';
-      setStatus('Error: ' + err.message, false);
-    } finally {
-      generateBtn.disabled = false;
-    }
-  });
-
-  resetBtn.addEventListener('click', () => {
-    uploadedDataUrl = null;
-    fileInput.value = '';
-    generateBtn.disabled = true;
-    resultWrap.style.display = 'none';
-    placeholder.style.display = 'flex';
-    document.getElementById('aiDownloadRow').style.display = 'none';
-    setStatus('', false);
-  });
 })();
 
 // ---------- X profile photo (free, no login — via unavatar.io) ----------
@@ -793,10 +485,10 @@ const WORKER_URL = "PASTE_YOUR_WORKER_URL_HERE";
   const btn = document.getElementById('xLoadBtn');
   const statusEl = document.getElementById('xStatus');
 
-  function setStatus(text){ statusEl.textContent = text || ''; }
+  function setStatus(text, spinning){
+    statusEl.innerHTML = spinning ? `<span class="spinner"></span><span>${text}</span>` : `<span>${text}</span>`;
+  }
 
-  // Loads a remote image and converts it to a same-origin data URL via canvas,
-  // so it can be freely used in our own canvas exports afterwards.
   function fetchAsDataUrl(url){
     return new Promise((resolve, reject) => {
       const img = new Image();
@@ -819,17 +511,16 @@ const WORKER_URL = "PASTE_YOUR_WORKER_URL_HERE";
 
   async function loadFromUsername(){
     const handle = input.value.trim().replace(/^@/, '');
-    if (!handle) { setStatus('Rubuta X username dinka tukuna.'); return; }
-
+    if (!handle) { setStatus('Please enter your X username first.'); return; }
     btn.disabled = true;
-    setStatus('Neman hoton @' + handle + '…');
+    setStatus(`Looking up @${handle}'s photo…`, true);
     try {
       const url = 'https://unavatar.io/x/' + encodeURIComponent(handle);
       const dataUrl = await fetchAsDataUrl(url);
-      setStatus('An samo hoton @' + handle + ' — an loda shi kasa.');
+      setStatus(`Found @${handle}'s photo — loaded below.`, false);
       (window.__photoLoadHandlers || []).forEach(fn => fn(dataUrl, '@' + handle));
     } catch (err) {
-      setStatus('Kuskure: ' + err.message);
+      setStatus('Error: ' + err.message, false);
     } finally {
       btn.disabled = false;
     }
@@ -839,6 +530,5 @@ const WORKER_URL = "PASTE_YOUR_WORKER_URL_HERE";
   input.addEventListener('keydown', e => { if (e.key === 'Enter') loadFromUsername(); });
 })();
 </script>
-
 </body>
 </html>
